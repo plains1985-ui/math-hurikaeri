@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学楽塾プレインズ 数学「現在地＆遡り」診断ミニテスト v1.6</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-xs shrink-0">P</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">数学「現在地＆遡り」診断ミニテスト</h1>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">v1.6</span>
+        </div>
+        <p class="text-[11px] text-slate-500 font-medium">学楽塾プレインズ ｜ 小学算数（土台6項目）〜中3・3学期末まで全範囲対応</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap justify-end">
+      <button onclick="openImportModal()" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-lg transition">
+        <span>📥 結果コードを読み込む</span>
+      </button>
+      <button onclick="openFoundationModal()" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+        <span>📘 土台一覧</span>
+      </button>
+      <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
+        <span>履歴</span>
+        <span id="historyCountBadge" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ① スタート画面 -->
+    <section id="viewStart" class="fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="space-y-1.5">
+          <span class="inline-block text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">診断テストをはじめる</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">今の「わかる！」と「つまずき」を見つけよう</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            小学算数の6つの土台から、中1・中2・中3の3学期末までの全範囲を診断できます。わからない問題は無理に埋めず「わからない」を選んでOKです。診断後、<strong>ビジュアル習熟グラフ</strong>と、つまずいた単元ごとの<strong>「確認問題リスト」「生徒に説明させる質問（合格基準）」</strong>が表示されます。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">お名前（ニックネーム可）</label>
+            <input type="text" id="studentNameInput" placeholder="例：山田 太郎" class="w-full text-sm px-3.5 py-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">テストする範囲（今の学年・時期）</label>
+            <select id="targetStageSelect" class="w-full text-sm font-semibold px-3.5 py-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="3-3">中3・3学期末まで（全範囲・全29問）</option>
+              <option value="3-2">中3・2学期末まで（全26問）</option>
+              <option value="3-1">中3・1学期末まで（全23問）</option>
+              <option value="2-3">中2・3学期末まで（全21問）</option>
+              <option value="2-2" selected>中2・2学期末まで（おすすめ・全19問）</option>
+              <option value="2-1">中2・1学期末まで（全16問）</option>
+              <option value="1-3">中1・3学期末まで（全14問）</option>
+              <option value="1-2">中1・2学期末まで（全12問）</option>
+              <option value="1-1">中1・1学期末まで（全9問）</option>
+              <option value="0-0">小学算数・土台のみ（全6問：P-M-01〜06）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+          <div class="font-bold">💡 診断のポイント</div>
+          <p>途中計算ができるように<strong>紙とえんぴつ</strong>を用意してください。診断が終わったら、間違えた単元について先生と一緒に「なぜそうなるか」を説明チェックします。</p>
+        </div>
+
+        <button onclick="startQuiz()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base rounded-xl shadow-sm transition active:scale-[0.99]">
+          診断ミニテストをスタートする →
+        </button>
+      </div>
+
+      <!-- 講師用：結果コード読み込みカード -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs font-bold text-emerald-900">👨‍🏫 講師用：生徒からLINEで届いた診断結果を見る</div>
+          <p class="text-[11px] text-emerald-800/80">生徒が送ってきた <code>PLAINS_MATH_DIAG:...</code> のコードを貼り付けると、グラフや確認問題リストまで丸ごと画面に再現されます。</p>
+        </div>
+        <button onclick="openImportModal()" class="shrink-0 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.99]">
+          📥 結果を読み込む
+        </button>
+      </div>
+    </section>
+
+    <!-- ② テスト画面 -->
+    <section id="viewQuiz" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <div class="flex items-center gap-2">
+            <span id="quizStageBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+            <span id="quizProgressText">1 / 19 問目</span>
+          </div>
+          <button onclick="abortQuiz()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            <span>✕ 途中でやめる</span>
+          </button>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="qUnitTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200"></span>
+            <span id="qIdTag" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <h3 id="qPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed pt-1"></h3>
+        </div>
+
+        <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <button id="prevBtn" onclick="prevQuestion()" class="px-4 py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-40 shrink-0">
+              ← 前の問題
+            </button>
+            <button onclick="toggleDontKnowPanel()" class="flex-1 py-3 px-4 text-sm font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-xl transition shadow-xs active:scale-[0.99]">
+              わからない（理由を選んで次へ） ▼
+            </button>
+          </div>
+          <!-- わからない理由の選択パネル -->
+          <div id="dontKnowPanel" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-bold text-amber-900">どうわからなかったか、いちばん近いものを選んでね：</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="markDontKnowWithReason('問題文の意味がわからない')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">
+                📖 問題文の意味がわからない
+              </button>
+              <button onclick="markDontKnowWithReason('解き方がわからない（手順が思い出せない）')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">
+                🤔 解き方がわからない
+              </button>
+              <button onclick="markDontKnowWithReason('計算した答えが選択肢にない')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">
+                🧮 答えを出したが選択肢にない
+              </button>
+              <button onclick="markDontKnowWithReason('まだ習っていない／完全に忘れた')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">
+                💭 習っていない／完全に忘れた
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 診断結果画面 -->
+    <section id="viewResult" class="hidden fade-in space-y-5 pb-12">
+      <!-- サマリーカード -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">診断完了</span>
+            <h2 id="resultTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">診断レポート</h2>
+            <p id="resultSub" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="text-left sm:text-right bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 shrink-0">
+            <div class="text-[11px] font-bold text-slate-500">正答数</div>
+            <div id="resultScore" class="text-2xl font-extrabold text-indigo-700">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- 最上流の遡り先ハイライト -->
+        <div id="upstreamAlert" class="rounded-2xl p-4 sm:p-5 border-2"></div>
+
+        <!-- アクションボタン -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="copyBrakesCode()" class="flex-1 min-w-[220px] inline-flex items-center justify-center gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-sm transition active:scale-[0.99]">
+            <span>📤 診断結果を先生に送る（コピー）</span>
+          </button>
+          <button onclick="copyCrmReport()" class="inline-flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs py-2.5 px-3.5 rounded-xl transition" title="講師が面談メモやCRMに貼り付けるためのテキスト形式">
+            <span>📋 テキストでコピー（講師用）</span>
+          </button>
+          <button onclick="restartToStart()" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3.5 rounded-xl transition">
+            <span>最初からやり直す</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ビジュアル習熟バーグラフ -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold text-slate-900">📊 パッと見てわかる！学年・学期別 習熟グラフ</h3>
+          <div class="flex items-center gap-2 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>◎ 定着(100%)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>△ 要復習(50%〜)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>× 優先(〜49%)</span>
+          </div>
+        </div>
+        <div id="stageBarChart" class="space-y-2.5 pt-1"></div>
+      </div>
+
+      <!-- 問題ごとの詳細＆「確認問題リスト＋説明させる質問」アコーディオン -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">単元ごとの「確認問題リスト」＆「説明チェック（合格基準）」</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">各単元をタップすると、その場で生徒に解かせる確認問題と、口頭で説明させる質問が開きます。</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg cursor-pointer select-none transition">
+              <input type="checkbox" id="hideCorrectCheckbox" checked onchange="renderDetailBreakdown()" class="w-4 h-4 accent-indigo-600 rounded">
+              <span>正解した問題は省く</span>
+            </label>
+            <button onclick="toggleAllDetails(true)" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg">すべて開く</button>
+            <button onclick="toggleAllDetails(false)" class="text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg">すべて閉じる</button>
+          </div>
+        </div>
+        <div id="detailBreakdown" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 📘 小学算数の土台（P-M-01〜06）一覧モーダル -->
+  <div id="foundationModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">📘 小学算数の土台（P-M-01〜06）チェック＆説明基準一覧</h3>
+          <p class="text-[11px] text-indigo-100">中学数学でつまずいたときに立ち戻るべき6つのコア項目</p>
+        </div>
+        <button onclick="closeFoundationModal()" class="text-white/80 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="foundationList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
+        <button onclick="closeFoundationModal()" class="px-4 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 履歴モーダル -->
+  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm sm:text-base">診断履歴（この端末に自動保存）</h3>
+        <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="historyList" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+        <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 hover:underline">履歴をすべて消去</button>
+        <button onclick="closeHistoryModal()" class="px-4 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📥 講師用：結果コード読み込みモーダル -->
+  <div id="importModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">📥 生徒の結果コードを読み込んで再現</h3>
+        <button onclick="closeImportModal()" class="text-white/80 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          生徒からLINE等で送られてきた <strong><code>PLAINS_MATH_DIAG:...</code></strong> を含むメッセージをそのまま貼り付けてください。学年・学期別の習熟グラフや、誤答・わからない理由、確認問題リストまで完全に再現して履歴に保存します。
+        </p>
+        <textarea id="importCodeInput" rows="6" placeholder="ここに PLAINS_MATH_DIAG:{...} を貼り付けてください..." class="w-full text-xs font-mono px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeImportModal()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">キャンセル</button>
+          <button onclick="importDiagCode()" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition">読み込んで結果を見る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY_HISTORY = 'plains_math_diag_history_v1';
+
+    const STAGE_LABELS = {
+      '0-0': '小学算数（土台）',
+      '1-1': '中1・1学期',
+      '1-2': '中1・2学期',
+      '1-3': '中1・3学期',
+      '2-1': '中2・1学期',
+      '2-2': '中2・2学期',
+      '2-3': '中2・3学期',
+      '3-1': '中3・1学期',
+      '3-2': '中3・2学期',
+      '3-3': '中3・3学期'
+    };
+    const STAGE_ORDER = ['0-0', '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3'];
+
+    const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+    // 診断問題バンク（全29問：小学算数P-M-01〜06 〜 中3・3学期）
+    const QUESTIONS = [
+      // ====== 小学算数（土台）P-M-01〜06 ======
+      {
+        id: 'P-M-01', stage: '0-0', unit: '通分と約分・分数の加減',
+        prompt: `計算しよう：${frac(2, 3)} ＋ ${frac(1, 4)} ＝ ？`,
+        options: [
+          { label: frac(3, 7), val: 'A', note: '分母同士・分子同士を足している（通分の概念が未定着）' },
+          { label: frac(11, 12), val: 'B', correct: true },
+          { label: frac(3, 12), val: 'C', note: '分母だけ通分して分子を倍にしていない' },
+          { label: frac(2, 12), val: 'D', note: 'かけ算と混同している' }
+        ],
+        advice: '「通分」は分母をそろえて分子も同じ数だけ倍にする操作です。まずは分数のたし算・ひき算から確認しましょう。',
+        checkProblems: [
+          { q: `${frac(5, 6)} − ${frac(1, 4)}`, a: frac(7, 12) },
+          { q: `${frac(3, 8)} ＋ ${frac(1, 4)}（最後に約分まで）`, a: frac(5, 8) },
+          { q: `${frac(12, 18)} をもっとも簡単な分数に約分しよう`, a: frac(2, 3) }
+        ],
+        explainPrompt: '「なぜ分母同士・分子同士をそのまま足してはいけないのか？」「通分と約分はどう違うのか？」を自分の言葉（またはピザの絵）で説明してみよう。',
+        passCriteria: '「大きさの違うパーツをそろえるのが通分、分母と分子を同じ数で割って見やすくするのが約分」と説明でき、分母と同じ数を分子にもかけられる状態。'
+      },
+      {
+        id: 'P-M-02', stage: '0-0', unit: '逆数と分数のわり算',
+        prompt: `計算しよう：${frac(3, 4)} ÷ ${frac(2, 5)} ＝ ？`,
+        options: [
+          { label: frac(6, 20), val: 'A', note: 'そのままかけ算している（逆数の操作が抜けている）' },
+          { label: frac(15, 8), val: 'B', correct: true },
+          { label: frac(8, 15), val: 'C', note: 'わられる数の方をひっくり返している' },
+          { label: frac(5, 9), val: 'D', note: '分子・分母の足し算と混同している' }
+        ],
+        advice: '「÷分数」は「×逆数」にする理由と、どちらをひっくり返すかを練習すると方程式の分数処理も楽になります。',
+        checkProblems: [
+          { q: `6 ÷ ${frac(2, 3)}`, a: '9' },
+          { q: `${frac(2, 5)} の逆数は？`, a: frac(5, 2) },
+          { q: `整数「4」の逆数は？`, a: frac(1, 4) }
+        ],
+        explainPrompt: '「逆数とはどんな数？」「分数のわり算で、ひっくり返すのは左の数？右の数？」を説明してみよう。',
+        passCriteria: '「かけると1になる数が逆数」「÷の後ろ（右の数）を逆数にしてかけ算に変える」と説明でき、整数の逆数も即答できる状態。'
+      },
+      {
+        id: 'P-M-03', stage: '0-0', unit: '割合・百分率（％）・小数と分数',
+        prompt: `「定価800円の20％引き」の値段はいくら？`,
+        options: [
+          { label: '160円', val: 'A', note: '値引き額そのものを答えている（全体から引けていない）' },
+          { label: '640円', val: 'B', correct: true },
+          { label: '780円', val: 'C', note: '20％をそのまま20円として引いている' },
+          { label: '960円', val: 'D', note: '20％増しとして計算している' }
+        ],
+        advice: '「％＝100分の1（0.01）」と「もとにする量」の感覚を確認すると、方程式や連立方程式の文章題が解けるようになります。',
+        checkProblems: [
+          { q: `小数 0.75 を分数（約分済み）に直すと？`, a: frac(3, 4) },
+          { q: `1200円の30％増しの値段は？`, a: '1560円' },
+          { q: `x円の15％引きを文字式（小数）で表すと？`, a: '0.85x 円' }
+        ],
+        explainPrompt: '「20％引きを計算するとき、800 × 0.8 でも出せるのはなぜ？」を線分図や言葉で説明してみよう。',
+        passCriteria: '「もとの値段を100％（1）と見ると、20％引きは残りの80％（0.8倍）になるから」と説明できる状態。'
+      },
+      {
+        id: 'P-M-04', stage: '0-0', unit: '単位の変換（長さ・重さ・時間）',
+        prompt: `「1時間15分」を「時間（分数）」に直すと？`,
+        options: [
+          { label: '1.15時間', val: 'A', note: '60進法の「分」を100進法の小数のようにそのまま書いている' },
+          { label: frac(5, 4) + '時間', val: 'B', correct: true },
+          { label: frac(75, 100) + '時間', val: 'C', note: '1時間を100分として計算している' },
+          { label: '75時間', val: 'D', note: '「分」と「時間」の単位変換が逆になっている' }
+        ],
+        advice: '「分→時間」は60で割る（分数にする）ルールです。ここが曖昧だと速さの文章題や理科の計算がすべて崩れます。',
+        checkProblems: [
+          { q: `2.4 km は何 m ？`, a: '2400 m' },
+          { q: `30分 は何時間（分数で）？`, a: `${frac(1, 2)} 時間` },
+          { q: `250 g は何 kg ？`, a: '0.25 kg' }
+        ],
+        explainPrompt: '「なぜ 15分 は 0.15時間 じゃなくて 15/60（＝1/4）時間になるの？」を説明してみよう。',
+        passCriteria: '「1時間は100分ではなく60分だから、分を時間にするときは60で割る」と説明でき、km/m/g/kgも変換できる状態。'
+      },
+      {
+        id: 'P-M-05', stage: '0-0', unit: '速さ・時間・道のり',
+        prompt: `時速60kmで走る車が、30分走ったときに進む道のりは？`,
+        options: [
+          { label: '1800 km', val: 'A', note: '単位をそろえず 60 × 30 をそのまま計算している' },
+          { label: '30 km', val: 'B', correct: true },
+          { label: '2 km', val: 'C', note: 'わり算とかけ算を混同している' },
+          { label: '90 km', val: 'D', note: '60 ＋ 30 とたし算している' }
+        ],
+        advice: '「みはじ」の公式の丸暗記ではなく、「時速60km＝1時間で60km進む」という単位の意味からイメージしましょう。',
+        checkProblems: [
+          { q: `分速80mで 15分 歩くと何m進む？`, a: '1200 m' },
+          { q: `240km の道のりを時速60kmで走ると何時間かかる？`, a: '4 時間' },
+          { q: `時速 x km で 3時間 走った道のりを文字式で`, a: '3x km' }
+        ],
+        explainPrompt: '「『時速60km』ってどんな意味？」「30分進んだ道のりが30kmになる理由」を公式を使わずに説明してみよう。',
+        passCriteria: '「1時間で60km進むから、その半分（30分）なら30km」と単位の意味から説明できる状態。'
+      },
+      {
+        id: 'P-M-06', stage: '0-0', unit: '比と比例式の基礎',
+        prompt: `比「2 : 3 ＝ 6 : x」が成り立つとき、x の値は？`,
+        options: [
+          { label: 'x ＝ 4', val: 'A', note: '倍率の向きを逆にして割っている' },
+          { label: 'x ＝ 7', val: 'B', note: '比を「2＋4＝6だから3＋4＝7」とたし算で捉えている' },
+          { label: 'x ＝ 9', val: 'C', correct: true },
+          { label: 'x ＝ 12', val: 'D', note: '6×2だけして3で割っていない' }
+        ],
+        advice: '比は「たし算・ひき算」ではなく「かけ算・わり算（同じ倍率）」でそろえる感覚を身につけましょう。',
+        checkProblems: [
+          { q: `比「12 : 18」をもっとも簡単な整数の比にすると？`, a: '2 : 3' },
+          { q: `3 : 5 ＝ x : 20 のとき x ＝ ？`, a: '12' },
+          { q: `4 : 10 ＝ 6 : x のとき x ＝ ？`, a: '15' }
+        ],
+        explainPrompt: '「なぜ 2:3 の 2 が 6 になったとき、3 に 4 を足して 7 にしてはいけないのか？」を説明してみよう。',
+        passCriteria: '「比は同じ数をかける・わる関係だから、2が3倍の6になったので、3も3倍の9にする」と説明できる状態。'
+      },
+
+      // ====== 中1・1学期 ======
+      {
+        id: 'M-1-01', stage: '1-1', unit: '正負の数の加減',
+        prompt: `計算しよう：(-5) - (-8) ＝ ？`,
+        options: [
+          { label: '-13', val: 'A', note: 'マイナスが並んだ符号処理で混乱している' },
+          { label: '-3', val: 'B', note: '(-5) + (-8)や引き算の方向を誤っている' },
+          { label: '+3', val: 'C', correct: true },
+          { label: '+13', val: 'D', note: '符号を両方プラスにして足している' }
+        ],
+        advice: '「-(-8)」が「+8」になる感覚を数直線で確認しましょう。ここが不安定だとすべての計算がズレます。',
+        checkProblems: [
+          { q: `(-7) ＋ (+4)`, a: '-3' },
+          { q: `(+3) − (+9)`, a: '-6' },
+          { q: `-4 − (-6)`, a: '+2' }
+        ],
+        explainPrompt: '「(-5) − (-8) で、どうして真ん中の『−(−』が『＋』に変わるのか？」を説明してみよう。',
+        passCriteria: '「マイナスの数をひくことは、プラスの数をたすことと同じ（数直線で右に進む）」と説明できる状態。'
+      },
+      {
+        id: 'M-1-02', stage: '1-1', unit: '累乗の計算（指数のかかり方）',
+        prompt: `計算しよう：-3² ＋ (-3)² ＝ ？`,
+        options: [
+          { label: '0', val: 'A', correct: true },
+          { label: '18', val: 'B', note: '-3²も(-3)²と同じ+9だと誤解している' },
+          { label: '-18', val: 'C', note: '(-3)²も-9だと誤解している' },
+          { label: '12', val: 'D', note: '3²を3×2＝6で計算している' }
+        ],
+        advice: '指数（²）が「3だけ」にかかるのか「カッコ全体」にかかるのかを区別する練習が有効です。',
+        checkProblems: [
+          { q: `-2³`, a: '-8' },
+          { q: `(-2)³`, a: '-8' },
+          { q: `-4² − (-2)²`, a: '-20' }
+        ],
+        explainPrompt: '「-3² と (-3)² の答えが違う理由を、かけ算の式に書き直して説明してみよう。」',
+        passCriteria: '「-3²＝-(3×3)＝-9、(-3)²＝(-3)×(-3)＝+9」とかけ算に展開して違いを説明できる状態。'
+      },
+      {
+        id: 'M-1-04', stage: '1-1', unit: '文字式の分数計算（通分する）',
+        prompt: `計算しよう：${frac('x', 2)} ＋ ${frac('x', 3)} ＝ ？`,
+        options: [
+          { label: '5x', val: 'A', note: '【超重要】式の計算なのに方程式のように分母を払って消してしまっている' },
+          { label: frac('2x', 5), val: 'B', note: '分母同士を足している' },
+          { label: frac('5x', 6), val: 'C', correct: true },
+          { label: frac('x', 6), val: 'D', note: '通分後の分子の足し算を忘れている' }
+        ],
+        advice: '「式の計算」は通分して分母を残します。方程式（＝がある式）の「分母を払う」操作と混同しないよう対比して練習しましょう。',
+        checkProblems: [
+          { q: `${frac('a', 3)} − ${frac('a', 4)}`, a: frac('a', 12) },
+          { q: `${frac('2x + 1', 2)} ＋ ${frac('x - 3', 3)}`, a: frac('8x - 3', 6) }
+        ],
+        explainPrompt: '「『文字式の計算』と『方程式』で、分数の扱い方（通分するか／分母を払うか）がどう違う？」を説明してみよう。',
+        passCriteria: '「＝がない計算式は分母を勝手に消せないから通分する。＝がある方程式は両辺を同じ数倍して分母を払える」と説明できる状態。'
+      },
+
+      // ====== 中1・2学期 ======
+      {
+        id: 'M-1-05a', stage: '1-2', unit: '一次方程式（逆数をかける）',
+        prompt: `方程式を解こう：${frac(2, 3)}x ＝ 6`,
+        options: [
+          { label: 'x ＝ 4', val: 'A', note: '6にそのまま2/3をかけてしまっている（逆数が使えていない）' },
+          { label: 'x ＝ 9', val: 'B', correct: true },
+          { label: 'x ＝ 12', val: 'C', note: '分母の3だけかけて2で割っていない' },
+          { label: 'x ＝ 3', val: 'D', note: '分子の2だけで割っている' }
+        ],
+        advice: 'xの係数が分数のときは「両辺に逆数（3/2）をかける」または「まず分母を払ってから係数で割る」手順を定着させましょう。',
+        checkProblems: [
+          { q: `${frac(3, 4)}x ＝ 9`, a: 'x ＝ 12' },
+          { q: `-${frac(2, 5)}x ＝ 8`, a: 'x ＝ -20' }
+        ],
+        explainPrompt: '「xの前が 2/3 のとき、両辺に 3/2 をかけるのはなぜ？」を説明してみよう。',
+        passCriteria: '「2/3 に逆数の 3/2 をかけると 1 になって、左辺が x だけになるから」と説明できる状態。'
+      },
+      {
+        id: 'M-1-05b', stage: '1-2', unit: '一次方程式（分母を払う）',
+        prompt: `方程式を解こう：${frac('x', 2)} ＋ ${frac('x', 3)} ＝ 5`,
+        options: [
+          { label: 'x ＝ 1', val: 'A', note: '分母を消さず、または右辺の5に6をかけ忘れている' },
+          { label: 'x ＝ 6', val: 'B', correct: true },
+          { label: frac(5, 6), val: 'C', note: '左辺の通分だけして「＝」の扱いを誤っている' },
+          { label: 'x ＝ 30', val: 'D', note: '6をかけて5x＝30にしたあと5で割り忘れている' }
+        ],
+        advice: '「両辺のすべての項」に最小公倍数（6）をかけることが鉄則です。',
+        checkProblems: [
+          { q: `${frac('x', 3)} − 2 ＝ ${frac('x', 6)}`, a: 'x ＝ 12' },
+          { q: `${frac('x - 1', 2)} ＝ ${frac('x + 2', 3)}`, a: 'x ＝ 7' }
+        ],
+        explainPrompt: '「両辺に6をかけるとき、右辺の『5』にも6をかけなきゃいけないのはなぜ？」を説明してみよう。',
+        passCriteria: '「天びんと同じで、すべての項を同じ6倍にしないと＝の釣り合いが崩れるから」と説明できる状態。'
+      },
+      {
+        id: 'M-1-07', stage: '1-2', unit: '比例と反比例の式',
+        prompt: `yはxに比例し、x＝3のとき y＝12 である。yをxの式で表すと？`,
+        options: [
+          { label: 'y ＝ 4x', val: 'A', correct: true },
+          { label: `y ＝ ${frac(1, 4)}x`, val: 'B', note: 'a＝y÷x の割り算が逆になっている' },
+          { label: `y ＝ ${frac(36, 'x')}`, val: 'C', note: '比例と反比例の式を混同している' },
+          { label: 'y ＝ x ＋ 9', val: 'D', note: '比例をたし算の関係で捉えている' }
+        ],
+        advice: '「比例→ y＝ax」「反比例→ y＝a/x」の型をまず書いてから代入する習慣をつけましょう。',
+        checkProblems: [
+          { q: `yはxに反比例し、x＝3のとき y＝12。yをxの式で`, a: `y ＝ ${frac(36, 'x')}` },
+          { q: `比例 y＝-3x で、x＝4 のときの y の値は？`, a: 'y ＝ -12' }
+        ],
+        explainPrompt: '「比例と反比例で、基本の式（形）と比例定数 a の出し方がどう違うか」を説明してみよう。',
+        passCriteria: '「比例は y＝ax（a＝y÷x）、反比例は y＝a/x（a＝x×y）」と区別して言える状態。'
+      },
+
+      // ====== 中1・3学期 ======
+      {
+        id: 'M-1-08', stage: '1-3', unit: '平面図形（おうぎ形）',
+        prompt: `半径6cm、中心角90°のおうぎ形の「弧の長さ」は？`,
+        options: [
+          { label: '3π cm', val: 'A', correct: true },
+          { label: '9π cm', val: 'B', note: '弧の長さではなく面積（πr²）を出している' },
+          { label: '6π cm', val: 'C', note: '直径×πの計算ミス、または割合（1/4）のかけ忘れ' },
+          { label: '12π cm', val: 'D', note: '円周全体をそのまま答えている' }
+        ],
+        advice: '弧の長さ＝「円周 × 中心角/360」。公式の丸暗記ではなく「円全体の何分の1か」でイメージしましょう。',
+        checkProblems: [
+          { q: `半径6cm、中心角90°のおうぎ形の「面積」は？`, a: '9π cm²' },
+          { q: `半径4cm、中心角180°のおうぎ形の弧の長さは？`, a: '4π cm' }
+        ],
+        explainPrompt: '「弧の長さ」と「面積」を求める式で、前半の部分がどう違うか説明してみよう。',
+        passCriteria: '「弧は円周（2πr）の一部、面積は円の面積（πr²）の一部なので、どちらも最後に 中心角/360 をかける」と説明できる状態。'
+      },
+      {
+        id: 'M-1-10', stage: '1-3', unit: 'データの活用（相対度数）',
+        prompt: `クラス全体が40人で、ある階級の度数が10人のとき、相対度数は？`,
+        options: [
+          { label: '0.25', val: 'A', correct: true },
+          { label: '4', val: 'B', note: '全体÷度数と逆に割っている' },
+          { label: '25', val: 'C', note: '％（百分率）と相対度数（小数）を混同している' },
+          { label: '0.4', val: 'D', note: '10÷40の計算ミス' }
+        ],
+        advice: '相対度数＝「その階級の度数 ÷ 合計」。小数で答える点を確認しましょう。',
+        checkProblems: [
+          { q: `全体50人中、ある階級が15人のときの相対度数は？`, a: '0.30（0.3）' }
+        ],
+        explainPrompt: '「相対度数を使うと、クラスの人数が違う2つの集団を比べられるのはなぜ？」を説明してみよう。',
+        passCriteria: '「人数そのものではなく、全体に対する割合（合計を1としたときの大きさ）にそろえるから」と説明できる状態。'
+      },
+
+      // ====== 中2・1学期 ======
+      {
+        id: 'M-2-01', stage: '2-1', unit: '式の計算（多項式の分数・符号）',
+        prompt: `計算しよう：${frac('x - 2', 2)} − ${frac('x - 4', 3)} ＝ ？`,
+        options: [
+          { label: frac('x + 2', 6), val: 'A', correct: true },
+          { label: frac('x - 14', 6), val: 'B', note: 'ひき算の分子全体にカッコをつけず、符号ミスをしている' },
+          { label: 'x ＋ 2', val: 'C', note: '式の計算なのに分母の6を払って消している' },
+          { label: frac('x - 2', 6), val: 'D', note: '分配法則の符号が途中までしか効いていない' }
+        ],
+        advice: '分子に2つ以上項があるときは必ずカッコ ( ) をつけ、通分して分母を残したまま計算しましょう。',
+        checkProblems: [
+          { q: `${frac('2x + y', 3)} − ${frac('x - y', 2)}`, a: frac('x + 5y', 6) }
+        ],
+        explainPrompt: '「分数のひき算で、後ろの分子に2つ以上の項（例：x − 4 や x − y）があるとき、どうしてカッコをつけて分配しなきゃいけないの？」を説明してみよう。',
+        passCriteria: '「ひき算は後ろの分子のカタマリ全体にかかるから、カッコを外すときに後ろの項の符号まで変わる」と説明できる状態。'
+      },
+      {
+        id: 'M-2-03', stage: '2-1', unit: '連立方程式（計算）',
+        prompt: `連立方程式「x ＋ y ＝ 7」「x − y ＝ 1」の解は？`,
+        options: [
+          { label: 'x＝4, y＝3', val: 'A', correct: true },
+          { label: 'x＝3, y＝4', val: 'B', note: 'xとyの代入・符号ミス' },
+          { label: 'x＝8, y＝6', val: 'C', note: '2x＝8のあと2で割り忘れている' },
+          { label: 'x＝4, y＝-3', val: 'D', note: 'yを求めるときの移項符号ミス' }
+        ],
+        advice: '加減法で文字を1つ消した後、元の式に代入してもう片方を求め、最後に両方の式で検算する流れを定着させましょう。',
+        checkProblems: [
+          { q: `2x ＋ y ＝ 11, x − y ＝ 1`, a: 'x＝4, y＝3' },
+          { q: `y ＝ 2x, x ＋ y ＝ 9（代入法）`, a: 'x＝3, y＝6' }
+        ],
+        explainPrompt: '「連立方程式で2つの式をたしたりひいたりする『一番の目的』は何？」を説明してみよう。',
+        passCriteria: '「文字が2つあるままだと解けないから、文字を1つ消して中1の方程式に持ち込むため」と説明できる状態。'
+      },
+
+      // ====== 中2・2学期 ======
+      {
+        id: 'M-2-04', stage: '2-2', unit: '一次関数（傾き・切片）',
+        prompt: `一次関数 y ＝ -2x ＋ 3 について、xが1から4まで増加するときの変化の割合は？`,
+        options: [
+          { label: '-2', val: 'A', correct: true },
+          { label: '-6', val: 'B', note: 'yの増加量だけを答えて、xの増加量（3）で割っていない' },
+          { label: '3', val: 'C', note: '切片と変化の割合を混同している' },
+          { label: '2', val: 'D', note: '符号を落としている' }
+        ],
+        advice: '一次関数では「変化の割合 ＝ 傾き（a）」で常に一定です。y＝ax＋bのどこが傾きかを一目で言えるようにしましょう。',
+        checkProblems: [
+          { q: `y ＝ 3x − 5 の傾きと切片を言おう`, a: '傾き3、切片-5' },
+          { q: `y ＝ -2x ＋ 3 で、xが2増加したときの y の増加量は？`, a: '-4' }
+        ],
+        explainPrompt: '「『変化の割合』ってどんな計算で出すもの？一次関数だとどうしてずっと同じなの？」を説明してみよう。',
+        passCriteria: '「yの増加量 ÷ xの増加量。直線は傾きが一定だから、どこを切り取っても変化の割合は a と同じになる」と説明できる状態。'
+      },
+      {
+        id: 'M-2-06', stage: '2-2', unit: '平行線と角・外角',
+        prompt: `三角形の2つの内角が 45° と 65° のとき、残りの1つの頂点の外角は？`,
+        options: [
+          { label: '70°', val: 'A', note: '外角ではなく残りの「内角」を答えている' },
+          { label: '110°', val: 'B', correct: true },
+          { label: '135°', val: 'C', note: '180°−45°を出している' },
+          { label: '115°', val: 'D', note: '180°−65°を出している' }
+        ],
+        advice: '「三角形の1つの外角は、それと隣り合わない2つの内角の和に等しい（45＋65＝110°）」は図形の超頻出ルールです。',
+        checkProblems: [
+          { q: `三角形の2つの内角が 35° と 80° のとき、残りの外角は？`, a: '115°' }
+        ],
+        explainPrompt: '「どうして残りの内角を出さずに 45°＋65° でいきなり外角が出るの？」を説明してみよう。',
+        passCriteria: '「内角の和も180°、一直線（内角＋外角）も180°だから、残りの内角以外の2つを足したのと同じになる」と説明できる状態。'
+      },
+      {
+        id: 'M-2-07', stage: '2-2', unit: '三角形の合同条件',
+        prompt: `次のうち、三角形の合同条件として「正しいもの」は？`,
+        options: [
+          { label: '3組の角がそれぞれ等しい', val: 'A', note: 'これは相似条件であり、合同条件ではない' },
+          { label: '2組の辺とその間の角がそれぞれ等しい', val: 'B', correct: true },
+          { label: '2組の辺と1つの角がそれぞれ等しい', val: 'C', note: '「その間の角」という条件が抜けている' },
+          { label: '1組の辺と1組の角がそれぞれ等しい', val: 'D', note: '条件が足りない' }
+        ],
+        advice: '合同条件の3つは一字一句正確に言えるようにし、図に等しい辺・角の印を書き込む練習をしましょう。',
+        checkProblems: [
+          { q: `三角形の合同条件を3つすべて言おう`, a: '①3組の辺 ②2組の辺とその間の角 ③1組の辺とその両端の角' }
+        ],
+        explainPrompt: '「なぜ『3組の角がそれぞれ等しい』だけでは合同と言えないの？」を説明してみよう。',
+        passCriteria: '「角度が同じでも、大きさが違う（拡大・縮小した）三角形が作れてしまうから」と説明できる状態。'
+      },
+
+      // ====== 中2・3学期 ======
+      {
+        id: 'M-2-08', stage: '2-3', unit: '三角形と四角形（平行四辺形・定義と定理）',
+        prompt: `平行四辺形 ABCD で、∠A ＝ 65° のとき、隣り合う ∠B の大きさは？`,
+        options: [
+          { label: '65°', val: 'A', note: '向かい合う角（対角）と隣り合う角を混同している' },
+          { label: '115°', val: 'B', correct: true },
+          { label: '25°', val: 'C', note: '90°−65°と計算している' },
+          { label: '130°', val: 'D', note: '65°を2倍している' }
+        ],
+        advice: '平行四辺形の「向かい合う角は等しい」「隣り合う角の和は180°」の性質を、平行線の同側内角と結びつけて理解しましょう。',
+        checkProblems: [
+          { q: `平行四辺形になるための条件を2つ以上言おう`, a: '2組の対辺が平行／等しい、対角が等しい、対角線が中点で交わる、1組の対辺が平行で等しい' }
+        ],
+        explainPrompt: '「平行四辺形の『定義』と『性質（定理）』はどう違う？」を説明してみよう。',
+        passCriteria: '「定義は『2組の向かい合う辺がそれぞれ平行』という決まり事。性質はそこから導かれるルール」と説明できる状態。'
+      },
+      {
+        id: 'M-2-09', stage: '2-3', unit: '確率と箱ひげ図（四分位範囲）',
+        prompt: `1枚のコインを2回投げるとき、1回は表、1回は裏が出る確率は？`,
+        options: [
+          { label: frac(1, 3), val: 'A', note: '「表裏」と「裏表」を1通りとして数えている（重複の考慮漏れ）' },
+          { label: frac(1, 2), val: 'B', correct: true },
+          { label: frac(1, 4), val: 'C', note: '「表表」などの1通り分だけ出している' },
+          { label: frac(2, 3), val: 'D', note: '全通りの数え間違い' }
+        ],
+        advice: '確率の基本は「同様に確からしい」すべての場合を樹形図や表で漏れなく書き出すことです。',
+        checkProblems: [
+          { q: `箱ひげ図で「データの散らばりの大きさ」を見る範囲の名前は？`, a: '四分位範囲（第3四分位数−第1四分位数）' }
+        ],
+        explainPrompt: '「コインを2回投げて『表が1回、裏が1回』が、なぜ 1/3 ではなく 1/2 になるの？」を説明してみよう。',
+        passCriteria: '「(表,表)(表,裏)(裏,表)(裏,裏)の4通りのうち2通りだから 2/4＝1/2」と樹形図や表で説明できる状態。'
+      },
+
+      // ====== 中3・1学期 ======
+      {
+        id: 'M-3-01', stage: '3-1', unit: '多項式の展開と因数分解',
+        prompt: `因数分解しよう：x² − 7x ＋ 12 ＝ ？`,
+        options: [
+          { label: '(x − 3)(x − 4)', val: 'A', correct: true },
+          { label: '(x ＋ 3)(x ＋ 4)', val: 'B', note: 'かけて＋12、たして−7になる符号の組み合わせミス' },
+          { label: '(x − 2)(x − 6)', val: 'C', note: 'たして−7になるペアを選んでいない' },
+          { label: '(x − 3)(x ＋ 4)', val: 'D', note: 'かけると−12になってしまう符号ミス' }
+        ],
+        advice: '因数分解は「かけて後ろの数、たして真ん中の数」を符号セットで探します。最優先は「共通因数のくくり出し」です。',
+        checkProblems: [
+          { q: `x² − 16 を因数分解しよう`, a: '(x ＋ 4)(x − 4)' },
+          { q: `2x² − 8x を因数分解しよう`, a: '2x(x − 4)' }
+        ],
+        explainPrompt: '「因数分解をするとき、一番最初に確認しなきゃいけないことは何？」を説明してみよう。',
+        passCriteria: '「公式を使う前に、すべての項に共通する数や文字（共通因数）がないか確認してくくり出すこと」と説明できる状態。'
+      },
+      {
+        id: 'M-3-02', stage: '3-1', unit: '展開の公式（乗法公式）',
+        prompt: `展開しよう：(x − 5)² ＝ ？`,
+        options: [
+          { label: 'x² − 25', val: 'A', note: '真ん中の項（2ab）が抜けている典型的なミス' },
+          { label: 'x² − 10x ＋ 25', val: 'B', correct: true },
+          { label: 'x² − 10x − 25', val: 'C', note: '(-5)² の符号がマイナスになっている' },
+          { label: 'x² − 5x ＋ 25', val: 'D', note: '2倍するのを忘れている' }
+        ],
+        advice: '(a − b)² は (a − b)(a − b) の分配法則から生まれた公式です。迷ったら分配法則に戻って確認しましょう。',
+        checkProblems: [
+          { q: `(x ＋ 3)² を展開しよう`, a: 'x² ＋ 6x ＋ 9' }
+        ],
+        explainPrompt: '「なぜ (x − 5)² は x² − 25 ではなく、真ん中に −10x が出てくるの？」を説明してみよう。',
+        passCriteria: '「(x−5)(x−5) を分配法則で展開すると −5x が2回出てくるから」と説明できる状態。'
+      },
+      {
+        id: 'M-3-03', stage: '3-1', unit: '平方根（計算・有理化）',
+        prompt: `計算しよう：√12 ＋ √27 ＝ ？`,
+        options: [
+          { label: '√39', val: 'A', note: 'ルートの中身をそのまま足してしまっている' },
+          { label: '5√3', val: 'B', correct: true },
+          { label: '6√3', val: 'C', note: 'a√bへの変形ミス' },
+          { label: '√3', val: 'D', note: 'ひき算と混同している' }
+        ],
+        advice: 'ルートのたし算・ひき算は、文字式の同類項と同じく「a√bに直して、ルートの中が同じものだけ係数を足し引き」します。',
+        checkProblems: [
+          { q: `${frac(6, '√3')} の分母を有理化しよう`, a: '2√3' }
+        ],
+        explainPrompt: '「なぜ √2 ＋ √3 は √5 にならないのに、√2 × √3 は √6 になるの？」を説明してみよう。',
+        passCriteria: '「√は文字と同じように扱うので、たし算は中身が同じときだけ係数をまとめる」と説明できる状態。'
+      },
+
+      // ====== 中3・2学期 ======
+      {
+        id: 'M-3-04', stage: '3-2', unit: '二次方程式（解法）',
+        prompt: `二次方程式 x² − 5x − 6 ＝ 0 の解は？`,
+        options: [
+          { label: 'x ＝ 6, -1', val: 'A', correct: true },
+          { label: 'x ＝ -6, 1', val: 'B', note: '因数分解のカッコ内の符号をそのまま答えている' },
+          { label: 'x ＝ 2, 3', val: 'C', note: 'かけて−6になる符号の組み合わせミス' },
+          { label: 'x ＝ -2, -3', val: 'D', note: '符号ミス' }
+        ],
+        advice: '(x − 6)(x ＋ 1) ＝ 0 から「どちらかのカッコが0になる x」を求める意識を持ちましょう。',
+        checkProblems: [
+          { q: `(x − 3)² ＝ 16 を解こう`, a: 'x ＝ 7, -1' }
+        ],
+        explainPrompt: '「(x − 6)(x ＋ 1) ＝ 0 のとき、答えが x ＝ 6, -1 と符号が逆になるのはなぜ？」を説明してみよう。',
+        passCriteria: '「かけて0になるには、x−6＝0 または x＋1＝0 のどちらかになればいいから」と説明できる状態。'
+      },
+      {
+        id: 'M-3-05', stage: '3-2', unit: '関数 y＝ax²（変域）',
+        prompt: `関数 y ＝ 2x² について、x の変域が -2 ≦ x ≦ 3 のとき、y の変域は？`,
+        options: [
+          { label: '8 ≦ y ≦ 18', val: 'A', note: '【超頻出ミス】x＝0をまたぐのに端の2点だけで最小値を決めている' },
+          { label: '0 ≦ y ≦ 18', val: 'B', correct: true },
+          { label: '0 ≦ y ≦ 8', val: 'C', note: '最大値になる x＝3 を代入し忘れている' },
+          { label: '-8 ≦ y ≦ 18', val: 'D', note: '2乗したのに符号をマイナスのままにしている' }
+        ],
+        advice: 'y＝ax²の変域は必ず簡単なグラフ（放物線）をメモ書きし、「0をまたいでいるか？」を最初に確認しましょう。',
+        checkProblems: [
+          { q: `y ＝ -x² で、-2 ≦ x ≦ 1 のときの y の変域は？`, a: '-4 ≦ y ≦ 0' }
+        ],
+        explainPrompt: '「xが -2 から 3 まで動くとき、yの最小値が 8 じゃなくて 0 になる理由は？」を説明してみよう。',
+        passCriteria: '「グラフが原点(0,0)で折り返すため、x＝0のときに一番低い0を通るから」と説明できる状態。'
+      },
+      {
+        id: 'M-3-07', stage: '3-2', unit: '相似な図形（面積比・体積比）',
+        prompt: `相似比が 2 : 3 である2つの立体がある。その「体積の比」は？`,
+        options: [
+          { label: '2 : 3', val: 'A', note: '長さの比のままにしている' },
+          { label: '4 : 9', val: 'B', note: '面積比（2乗の比）を答えている' },
+          { label: '8 : 27', val: 'C', correct: true },
+          { label: '6 : 9', val: 'D', note: '3乗ではなく3倍している' }
+        ],
+        advice: '相似比 m:n に対して、面積比は m²:n²（2乗）、体積比は m³:n³（3乗）になります。',
+        checkProblems: [
+          { q: `相似比が 3 : 5 の2つの三角形の「面積比」は？`, a: '9 : 25' }
+        ],
+        explainPrompt: '「相似比が 2 : 3 のとき、面積比は2乗、体積比は3乗になる理由」を正方形や立方体で説明してみよう。',
+        passCriteria: '「面積はタテ×ヨコの2回かけ算、体積はタテ×ヨコ×高さの3回かけ算だから」と説明できる状態。'
+      },
+
+      // ====== 中3・3学期 ======
+      {
+        id: 'M-3-09', stage: '3-3', unit: '円周角の定理',
+        prompt: `同じ弧に対する「中心角」が 110° のとき、「円周角」の大きさは？`,
+        options: [
+          { label: '220°', val: 'A', note: '中心角と円周角の倍・半分の関係を逆にしている' },
+          { label: '55°', val: 'B', correct: true },
+          { label: '70°', val: 'C', note: '180°−110°と計算している' },
+          { label: '110°', val: 'D', note: '中心角と等しいと誤解している' }
+        ],
+        advice: '「円周角 ＝ 中心角の半分」「直径に対する円周角 ＝ 90°」を図から瞬時に見つけられるようにしましょう。',
+        checkProblems: [
+          { q: `円の直径 AB を1辺とする円周上の点 C の ∠ACB の大きさは？`, a: '90°' }
+        ],
+        explainPrompt: '「なぜ直径に対する円周角はいつも 90° になるのか？」を中心角を使って説明してみよう。',
+        passCriteria: '「直径の中心角は一直線なので180°。円周角はその半分だから90°になる」と説明できる状態。'
+      },
+      {
+        id: 'M-3-10', stage: '3-3', unit: '三平方の定理',
+        prompt: `直角三角形の直角をはさむ2辺の長さが 3cm と 4cm のとき、斜辺の長さは？`,
+        options: [
+          { label: '7 cm', val: 'A', note: '2乗せずにそのまま足している' },
+          { label: '5 cm', val: 'B', correct: true },
+          { label: '25 cm', val: 'C', note: 'x²＝25 のまま平方根（√）にするのを忘れている' },
+          { label: '√7 cm', val: 'D', note: '2乗せずにルートだけつけている' }
+        ],
+        advice: '斜辺（一番長い辺）が c のとき a²＋b²＝c²。3:4:5 や 1:1:√2、1:2:√3 の比もセットで覚えましょう。',
+        checkProblems: [
+          { q: `直角を挟む2辺が 1cm, 1cm の直角二等辺三角形の斜辺は？`, a: '√2 cm' }
+        ],
+        explainPrompt: '「三平方の定理 a²＋b²＝c² の『c』は、必ず三角形のどの辺に置かなきゃいけない？」を説明してみよう。',
+        passCriteria: '「直角の向かい側にある一番長い辺（斜辺）」と即答でき、求める辺に応じて引き算も使える状態。'
+      },
+      {
+        id: 'M-3-11', stage: '3-3', unit: '標本調査',
+        prompt: `袋の中のボール全体から 40個 を取り出して調べたら、赤いボールが 8個 あった。全体が 300個 のとき、赤いボールはおよそ何個と推定できる？`,
+        options: [
+          { label: '60 個', val: 'A', correct: true },
+          { label: '48 個', val: 'B', note: '割合の計算ミス' },
+          { label: '150 個', val: 'C', note: '比の立て方を誤っている' },
+          { label: '24 個', val: 'D', note: '8×3などの計算ミス' }
+        ],
+        advice: '標本調査は「標本の比 ＝ 母集団の比（40 : 8 ＝ 300 : x）」で比例式を立てれば確実に解けます。',
+        checkProblems: [
+          { q: `標本50個中に不良品が2個あった。製品1000個中の不良品はおよそ何個？`, a: 'およそ40個' }
+        ],
+        explainPrompt: '「標本を決めるときに『無作為に（偏りなく）抽出する』必要があるのはなぜ？」を説明してみよう。',
+        passCriteria: '「取り出し方に偏りがあると、全体の割合を正しく推定できないから」と説明できる状態。'
+      }
+    ];
+
+    const QUESTION_MAP = {};
+    QUESTIONS.forEach(q => { QUESTION_MAP[q.id] = q; });
+
+    // ====== 状態 ======
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let answers = {};
+    let currentStudentName = '';
+    let currentTargetStage = '2-2';
+    let lastReport = null;
+
+    function init() {
+      updateHistoryBadge();
+      renderFoundationModalList();
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveHistory(list) {
+      try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list)); } catch (e) {}
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('historyCountBadge');
+      if (badge) badge.textContent = String(loadHistory().length);
+    }
+
+    // ====== 土台一覧モーダル ======
+    function renderFoundationModalList() {
+      const el = document.getElementById('foundationList');
+      if (!el) return;
+      const items = QUESTIONS.filter(q => q.stage === '0-0');
+      el.innerHTML = items.map(q => buildCheckCardInnerHtml(q)).join('');
+    }
+
+    function buildCheckCardInnerHtml(q) {
+      const probs = (q.checkProblems || []).map(p => `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-b-0 text-xs sm:text-sm">
+          <span class="text-slate-800 font-medium">${p.q}</span>
+          <span class="shrink-0 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">答: ${p.a}</span>
+        </div>
+      `).join('');
+      return `
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900">${q.unit}</span>
+            <span class="text-[10px] font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${q.id}</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="text-[11px] font-bold text-slate-600 mb-1">📝 解けなきゃいけない確認問題リスト</div>
+            ${probs}
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-1">
+            <div class="text-[11px] font-bold text-amber-900">🗣️ 生徒に説明させる質問（口頭チェック）</div>
+            <p class="text-xs text-amber-950 font-semibold leading-relaxed">${q.explainPrompt}</p>
+            <div class="text-[11px] text-emerald-800 pt-1"><strong>✅ 合格基準：</strong>${q.passCriteria}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFoundationModal() {
+      document.getElementById('foundationModal').classList.remove('hidden');
+    }
+    function closeFoundationModal() {
+      document.getElementById('foundationModal').classList.add('hidden');
+    }
+
+    // ====== テスト開始 ======
+    function startQuiz() {
+      currentStudentName = document.getElementById('studentNameInput').value.trim() || '名前未入力';
+      currentTargetStage = document.getElementById('targetStageSelect').value;
+      const maxStageIdx = STAGE_ORDER.indexOf(currentTargetStage);
+      currentQuestions = QUESTIONS.filter(q => STAGE_ORDER.indexOf(q.stage) <= maxStageIdx);
+      currentIndex = 0;
+      answers = {};
+
+      document.getElementById('viewStart').classList.add('hidden');
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+      document.getElementById('quizStageBadge').textContent = STAGE_LABELS[q.stage];
+      document.getElementById('quizProgressText').textContent = `${currentIndex + 1} / ${total} 問目`;
+      document.getElementById('quizProgressBar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+
+      document.getElementById('qUnitTag').textContent = q.unit;
+      document.getElementById('qIdTag').textContent = q.id;
+      document.getElementById('qPrompt').innerHTML = q.prompt;
+
+      const selected = answers[q.id];
+      const optionsHtml = q.options.map(opt => {
+        const isSel = selected && selected.val === opt.val && !selected.dontKnow;
+        const cls = isSel
+          ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200 text-indigo-950'
+          : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+        return `
+          <button onclick="selectOption('${q.id}', '${opt.val}')" class="w-full text-left p-4 rounded-xl border-2 font-bold text-base sm:text-lg transition flex items-center gap-3 active:scale-[0.99] ${cls}">
+            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${opt.val}</span>
+            <span class="leading-snug">${opt.label}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('qOptions').innerHTML = optionsHtml;
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('dontKnowPanel')?.classList.add('hidden');
+    }
+
+    function selectOption(qId, val) {
+      const q = currentQuestions.find(item => item.id === qId);
+      const opt = q.options.find(o => o.val === val);
+      answers[qId] = { val, correct: Boolean(opt.correct), note: opt.note || '', dontKnow: false };
+      goNext();
+    }
+
+    function abortQuiz() {
+      if (confirm('テストを途中でやめて、最初の画面に戻りますか？（今の解答内容は保存されません）')) {
+        document.getElementById('dontKnowPanel')?.classList.add('hidden');
+        restartToStart();
+      }
+    }
+
+    function toggleDontKnowPanel() {
+      const panel = document.getElementById('dontKnowPanel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function markDontKnowWithReason(reason) {
+      const q = currentQuestions[currentIndex];
+      answers[q.id] = { val: null, correct: false, note: `【わからない】${reason}`, dontKnow: true };
+      document.getElementById('dontKnowPanel')?.classList.add('hidden');
+      goNext();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function goNext() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    // ====== 採点＆遡り判定 ======
+    function finishQuiz() {
+      const total = currentQuestions.length;
+      const correctCount = currentQuestions.filter(q => answers[q.id]?.correct).length;
+
+      const stageStats = [];
+      const activeStages = STAGE_ORDER.slice(0, STAGE_ORDER.indexOf(currentTargetStage) + 1);
+      let firstWeakStage = null;
+
+      activeStages.forEach(st => {
+        const qs = currentQuestions.filter(q => q.stage === st);
+        const ok = qs.filter(q => answers[q.id]?.correct).length;
+        const rate = qs.length > 0 ? Math.round((ok / qs.length) * 100) : 0;
+        const status = rate >= 100 ? 'ok' : (rate >= 50 ? 'warn' : 'ng');
+        if (!firstWeakStage && status !== 'ok') {
+          firstWeakStage = { stage: st, label: STAGE_LABELS[st], ok, total: qs.length, status };
+        }
+        stageStats.push({ stage: st, label: STAGE_LABELS[st], ok, total: qs.length, rate, status });
+      });
+
+      const report = {
+        id: 'diag_' + Date.now(),
+        date: new Date().toLocaleDateString('ja-JP'),
+        name: currentStudentName,
+        targetStage: currentTargetStage,
+        targetLabel: STAGE_LABELS[currentTargetStage],
+        correctCount,
+        total,
+        firstWeakStage,
+        stageStats,
+        wrongItems: currentQuestions
+          .filter(q => !answers[q.id]?.correct)
+          .map(q => ({
+            id: q.id,
+            stage: STAGE_LABELS[q.stage],
+            unit: q.unit,
+            note: answers[q.id]?.note || '未回答',
+            advice: q.advice,
+            correct: false
+          })),
+        allItems: currentQuestions.map(q => ({
+          id: q.id,
+          stage: STAGE_LABELS[q.stage],
+          unit: q.unit,
+          note: answers[q.id]?.correct ? '正解（※たまたま合っていないか口頭で確認推奨）' : (answers[q.id]?.note || '未回答'),
+          advice: q.advice,
+          correct: Boolean(answers[q.id]?.correct)
+        }))
+      };
+      lastReport = report;
+
+      const hist = loadHistory();
+      hist.unshift(report);
+      saveHistory(hist.slice(0, 50));
+
+      renderResult(report);
+    }
+
+    function renderResult(r) {
+      document.getElementById('viewQuiz').classList.add('hidden');
+      document.getElementById('viewResult').classList.remove('hidden');
+
+      document.getElementById('resultTitle').textContent = `${r.name} さんの診断レポート`;
+      document.getElementById('resultSub').textContent = `診断日：${r.date} ｜ 対象範囲：${r.targetLabel}まで`;
+      document.getElementById('resultScore').textContent = `${r.correctCount} / ${r.total}`;
+
+      const alertEl = document.getElementById('upstreamAlert');
+      if (!r.firstWeakStage) {
+        alertEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-400 text-emerald-950 space-y-1.5';
+        alertEl.innerHTML = `
+          <div class="text-sm font-extrabold">🎉 すばらしい！全範囲の基礎がしっかり定着しています</div>
+          <p class="text-xs sm:text-sm leading-relaxed">小学算数から${r.targetLabel}までの診断問題をすべて正解しました。次は先生への口頭説明チェックや応用問題へ進んで大丈夫です。</p>
+        `;
+      } else {
+        alertEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-400 text-rose-950 space-y-1.5';
+        alertEl.innerHTML = `
+          <div class="text-xs font-bold text-rose-700">🎯 最初に戻って埋めるべき「最上流の単元」</div>
+          <div class="text-lg sm:text-xl font-extrabold">「${r.firstWeakStage.label}」から復習しましょう！（${r.firstWeakStage.ok}/${r.firstWeakStage.total}問正解）</div>
+          <p class="text-xs sm:text-sm leading-relaxed text-rose-900">
+            下のリストからつまずいた単元をタップすると、その場で解かせる<strong>「確認問題リスト」</strong>と<strong>「生徒に説明させる質問（合格基準）」</strong>が開きます。
+          </p>
+        `;
+      }
+
+      // ビジュアル習熟バーグラフ
+      document.getElementById('stageBarChart').innerHTML = r.stageStats.map(s => {
+        const barColor = s.status === 'ok'
+          ? 'bg-emerald-500'
+          : (s.status === 'warn' ? 'bg-amber-400' : 'bg-rose-500');
+        const badgeCls = s.status === 'ok'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (s.status === 'warn' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const badgeText = s.status === 'ok' ? '◎ 定着' : (s.status === 'warn' ? '△ 要復習' : '× 優先');
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-28 sm:w-32 shrink-0 text-xs font-bold text-slate-700 truncate">${s.label}</div>
+            <div class="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden relative">
+              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${Math.max(s.rate, 4)}%"></div>
+              <span class="absolute inset-0 flex items-center justify-end pr-2 text-[10px] font-extrabold ${s.rate >= 85 ? 'text-white' : 'text-slate-700'}">${s.ok}/${s.total}問 (${s.rate}%)</span>
+            </div>
+            <span class="w-16 text-center shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${badgeCls}">${badgeText}</span>
+          </div>
+        `;
+      }).join('');
+
+      renderDetailBreakdown();
+    }
+
+    function renderDetailBreakdown() {
+      const r = lastReport;
+      if (!r) return;
+      const breakEl = document.getElementById('detailBreakdown');
+      const hideCorrect = document.getElementById('hideCorrectCheckbox')?.checked ?? true;
+      const sourceList = (r.allItems && r.allItems.length > 0) ? r.allItems : (r.wrongItems || []);
+      const filtered = hideCorrect ? sourceList.filter(item => !item.correct) : sourceList;
+
+      if (filtered.length === 0) {
+        breakEl.innerHTML = `<div class="text-xs text-emerald-700 font-bold bg-emerald-50 p-3 rounded-xl">表示する項目はありません（すべて正解済みです！）。右上の「正解した問題は省く」のチェックを外すと全問の確認＆説明リストが表示されます。</div>`;
+        return;
+      }
+
+      breakEl.innerHTML = filtered.map((item, idx) => {
+        const qData = QUESTION_MAP[item.id];
+        const probsHtml = (qData && qData.checkProblems ? qData.checkProblems : []).map(p => `
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-b-0 text-xs sm:text-sm">
+            <span class="text-slate-800 font-medium">${p.q}</span>
+            <span class="shrink-0 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">答: ${p.a}</span>
+          </div>
+        `).join('');
+        const isOpen = idx === 0 && !item.correct ? 'open' : '';
+        const cardBorder = item.correct ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60';
+        const statusBadge = item.correct
+          ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">◎ 正解</span>'
+          : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">× 要確認</span>';
+        const noteCls = item.correct ? 'text-emerald-700' : 'text-rose-700';
+        const notePrefix = item.correct ? '▶ 状況：' : '▶ 誤答の傾向：';
+        return `
+          <details ${isOpen} class="border ${cardBorder} rounded-xl overflow-hidden group">
+            <summary class="cursor-pointer p-3.5 flex items-start justify-between gap-3 hover:bg-slate-100/60 transition list-none">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${statusBadge}
+                  <span class="text-xs font-bold text-slate-900">【${item.stage}】${item.unit}</span>
+                  <span class="text-[10px] font-mono text-slate-400">${item.id}</span>
+                </div>
+                <div class="text-xs font-semibold ${noteCls}">${notePrefix}${item.note}</div>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg">
+                <span>確認＆説明</span>
+                <span class="chev inline-block transition-transform duration-200">▼</span>
+              </span>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200 bg-white space-y-2.5">
+              <div class="text-xs text-slate-600 leading-relaxed">💡 指導ポイント：${item.advice}</div>
+              ${qData && probsHtml ? `
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div class="text-[11px] font-bold text-slate-700 mb-1">📝 この単元の確認問題リスト（その場で解かせる）</div>
+                  ${probsHtml}
+                </div>
+              ` : ''}
+              ${qData && qData.explainPrompt ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
+                  <div class="text-[11px] font-bold text-amber-900">🗣️ 生徒に説明させる質問（口頭チェック）</div>
+                  <p class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">${qData.explainPrompt}</p>
+                  <div class="text-xs text-emerald-800 pt-1"><strong>✅ 合格基準：</strong>${qData.passCriteria}</div>
+                </div>
+              ` : ''}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function toggleAllDetails(openState) {
+      document.querySelectorAll('#detailBreakdown details').forEach(d => {
+        d.open = openState;
+      });
+    }
+
+    // ====== コピー・履歴・リセット ======
+    function copyCrmReport() {
+      if (!lastReport) return;
+      const r = lastReport;
+      const lines = [
+        `【数学 現在地＆遡り診断レポート】`,
+        `生徒名：${r.name}（診断日：${r.date}）`,
+        `対象範囲：${r.targetLabel}まで`,
+        `正答数：${r.correctCount} / ${r.total} 問`,
+        r.firstWeakStage
+          ? `▶ 最優先の遡り先：${r.firstWeakStage.label}（${r.firstWeakStage.ok}/${r.firstWeakStage.total}問正解）`
+          : `▶ 診断結果：全範囲の基礎が定着済み`,
+        ``,
+        `■ ステージ別状況`,
+        ...r.stageStats.map(s => `・${s.label}：${s.ok}/${s.total}問（${s.rate}%）`),
+      ];
+      if (r.wrongItems.length > 0) {
+        lines.push(``, `■ 復習が必要な単元＆口頭チェックの問い`);
+        r.wrongItems.forEach(w => {
+          const qData = QUESTION_MAP[w.id];
+          lines.push(`・[${w.id}] ${w.unit}（${w.note}）`);
+          if (qData && qData.explainPrompt) lines.push(`  → 説明チェック：${qData.explainPrompt}`);
+        });
+      }
+      copyText(lines.join('\n'), '面談・CRM用レポートをコピーしました！');
+    }
+
+    function copyBrakesCode() {
+      if (!lastReport) return;
+      const r = lastReport;
+      // 完全再現用コンパクトペイロード（answers: [id, correct(1/0), note]）
+      const items = (r.allItems && r.allItems.length > 0) ? r.allItems : (r.wrongItems || []);
+      const payload = {
+        v: 2,
+        n: r.name,
+        d: r.date,
+        t: r.targetStage,
+        c: r.correctCount,
+        tot: r.total,
+        u: r.firstWeakStage ? r.firstWeakStage.stage : 'ALL_OK',
+        a: items.map(it => [it.id, it.correct ? 1 : 0, it.correct ? '' : (it.note || '')])
+      };
+      copyText(`PLAINS_MATH_DIAG:${JSON.stringify(payload)}`, '診断結果をコピーしました！そのままLINEに貼り付けて先生に送ってね');
+    }
+
+    function openImportModal() {
+      document.getElementById('importCodeInput').value = '';
+      document.getElementById('importModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('importCodeInput').focus(), 50);
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.add('hidden');
+    }
+
+    function importDiagCode() {
+      const raw = document.getElementById('importCodeInput').value.trim();
+      const prefix = 'PLAINS_MATH_DIAG:';
+      const idx = raw.indexOf(prefix);
+      if (idx === -1) {
+        alert('「PLAINS_MATH_DIAG:」で始まるコードが見つかりませんでした。生徒から送られたコードをそのまま貼り付けてください。');
+        return;
+      }
+      const jsonStr = raw.slice(idx + prefix.length).trim();
+      try {
+        // 末尾の余分なテキストを無視して最初のJSONオブジェクトを抽出
+        let depth = 0, inStr = false, esc = false, endIdx = -1;
+        for (let i = 0; i < jsonStr.length; i++) {
+          const ch = jsonStr[i];
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (!inStr) {
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+              depth--;
+              if (depth === 0) { endIdx = i; break; }
+            }
+          }
+        }
+        const parsed = JSON.parse(endIdx !== -1 ? jsonStr.slice(0, endIdx + 1) : jsonStr);
+        const targetStage = parsed.t || parsed.target || '2-2';
+        const maxStageIdx = STAGE_ORDER.indexOf(targetStage);
+        const activeStages = STAGE_ORDER.slice(0, (maxStageIdx !== -1 ? maxStageIdx : 5) + 1);
+        const targetQs = QUESTIONS.filter(q => activeStages.includes(q.stage));
+
+        const ansMap = {};
+        if (parsed.v === 2 && Array.isArray(parsed.a)) {
+          parsed.a.forEach(arr => {
+            ansMap[arr[0]] = { correct: arr[1] === 1, note: arr[2] || '' };
+          });
+        } else if (Array.isArray(parsed.weakIds)) {
+          targetQs.forEach(q => {
+            const isWeak = parsed.weakIds.includes(q.id);
+            ansMap[q.id] = { correct: !isWeak, note: isWeak ? '誤答・要復習' : '' };
+          });
+        }
+
+        let firstWeakStage = null;
+        const stageStats = activeStages.map(st => {
+          const qs = targetQs.filter(q => q.stage === st);
+          const ok = qs.filter(q => ansMap[q.id]?.correct).length;
+          const rate = qs.length > 0 ? Math.round((ok / qs.length) * 100) : 0;
+          const status = rate >= 100 ? 'ok' : (rate >= 50 ? 'warn' : 'ng');
+          if (!firstWeakStage && status !== 'ok') {
+            firstWeakStage = { stage: st, label: STAGE_LABELS[st], ok, total: qs.length, status };
+          }
+          return { stage: st, label: STAGE_LABELS[st], ok, total: qs.length, rate, status };
+        });
+
+        const allItems = targetQs.map(q => {
+          const info = ansMap[q.id] || { correct: false, note: '未回答' };
+          return {
+            id: q.id,
+            stage: STAGE_LABELS[q.stage],
+            unit: q.unit,
+            correct: Boolean(info.correct),
+            note: info.correct ? '正解（※たまたま合っていないか口頭で確認推奨）' : (info.note || '誤答・要確認'),
+            advice: q.advice
+          };
+        });
+        const wrongItems = allItems.filter(it => !it.correct);
+        const correctCount = allItems.filter(it => it.correct).length;
+
+        const report = {
+          id: 'diag_imp_' + Date.now(),
+          date: parsed.d || parsed.date || new Date().toLocaleDateString('ja-JP'),
+          name: parsed.n || parsed.name || '生徒',
+          targetStage,
+          targetLabel: STAGE_LABELS[targetStage] || targetStage,
+          correctCount,
+          total: targetQs.length,
+          firstWeakStage,
+          stageStats,
+          wrongItems,
+          allItems
+        };
+
+        lastReport = report;
+        const hist = loadHistory();
+        hist.unshift(report);
+        saveHistory(hist.slice(0, 50));
+
+        closeImportModal();
+        document.getElementById('viewStart').classList.add('hidden');
+        document.getElementById('viewQuiz').classList.add('hidden');
+        renderResult(report);
+        showToast(`${report.name} さんの診断結果を再現しました！`);
+      } catch (e) {
+        alert('コードの読み込みに失敗しました。コピー漏れがないか確認してください。');
+      }
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('コピーに失敗しました'); }
+      document.body.removeChild(ta);
+    }
+
+    function restartToStart() {
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.add('hidden');
+      document.getElementById('viewStart').classList.remove('hidden');
+    }
+
+    function openHistoryModal() {
+      const list = loadHistory();
+      const el = document.getElementById('historyList');
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">まだ診断履歴がありません</div>`;
+      } else {
+        el.innerHTML = list.map((r, i) => `
+          <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-900 truncate">${r.name} <span class="text-xs font-normal text-slate-400 ml-1">${r.date}</span></div>
+              <div class="text-xs text-slate-600 mt-0.5">
+                正答 ${r.correctCount}/${r.total} ｜ 遡り先：
+                <span class="font-bold ${r.firstWeakStage ? 'text-rose-700' : 'text-emerald-700'}">
+                  ${r.firstWeakStage ? r.firstWeakStage.label : '定着済み'}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="viewSavedReport(${i})" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg">開く</button>
+              <button onclick="deleteHistoryItem(${i})" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg" title="この1件を削除">削除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function viewSavedReport(idx) {
+      const list = loadHistory();
+      if (!list[idx]) return;
+      lastReport = list[idx];
+      closeHistoryModal();
+      document.getElementById('viewStart').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.add('hidden');
+      renderResult(lastReport);
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    function deleteHistoryItem(idx) {
+      const list = loadHistory();
+      if (!list[idx]) return;
+      if (!confirm(`「${list[idx].name}」（${list[idx].date}）の履歴を削除しますか？`)) return;
+      list.splice(idx, 1);
+      saveHistory(list);
+      openHistoryModal();
+      showToast('履歴を1件削除しました');
+    }
+
+    function clearHistory() {
+      if (!confirm('保存された診断履歴をすべて消去しますか？')) return;
+      saveHistory([]);
+      openHistoryModal();
+      showToast('履歴を消去しました');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
